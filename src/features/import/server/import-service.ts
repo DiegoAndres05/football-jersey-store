@@ -4,6 +4,7 @@ import { supabaseServer, PRODUCT_IMAGES_BUCKET } from "@/lib/supabase/server";
 import type { FkaKit } from "../fka/types.ts";
 import type { DbProduct, DbSeason, DbTeam } from "../fka/resolver.ts";
 import { downloadFkaImage } from "../fka/fka-image.ts";
+import { tryGenerateVariants } from "@/features/products/services/image-variant-service";
 import { importFkaKitsAsDrafts } from "./import-logic.ts";
 import type { ImageGateway, ImportStore } from "./import-logic.ts";
 
@@ -23,8 +24,11 @@ const prismaStore: ImportStore = {
   async deleteProduct(id: string) {
     await prisma.product.delete({ where: { id } });
   },
-  createImage(data) {
-    return prisma.productImage.create({ data: { ...data, order: 0, isPrimary: true } });
+  async createImage(data) {
+    const image = await prisma.productImage.create({ data: { ...data, order: 0, isPrimary: true } });
+    // Variantes responsivas best-effort (nunca bloquean la importación).
+    await tryGenerateVariants(image);
+    return image;
   },
   async removeImage(storagePath: string) {
     await supabaseServer.storage.from(PRODUCT_IMAGES_BUCKET).remove([storagePath]);

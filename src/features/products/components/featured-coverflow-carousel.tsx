@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
+import { ProductImage } from "@/shared/ui/product-image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -91,8 +91,9 @@ function SlideFace({
       style={tiltStyle}
       className="relative h-full w-full overflow-hidden rounded-2xl border border-border bg-card shadow-lg"
     >
-      <Image
+      <ProductImage
         src={item.url}
+        variants={item.variants}
         alt={item.altText ?? item.name}
         fill
         sizes="(max-width: 640px) 16rem, (max-width: 1024px) 18rem, 22rem"

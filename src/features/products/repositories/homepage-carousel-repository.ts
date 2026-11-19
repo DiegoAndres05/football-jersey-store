@@ -94,6 +94,7 @@ async function loadHomepageCarouselSlides(): Promise<HomepageCarouselSlide[]> {
       id: true,
       url: true,
       altText: true,
+      variants: true,
       product: {
         select: {
           isActive: true,
@@ -116,6 +117,7 @@ async function loadHomepageCarouselSlides(): Promise<HomepageCarouselSlide[]> {
       id: image.id,
       url: image.url,
       altText: image.altText,
+      variants: image.variants,
       productIsActive: image.product.isActive,
       slug: image.product.slug,
       name: image.product.name,
@@ -128,6 +130,6 @@ async function loadHomepageCarouselSlides(): Promise<HomepageCarouselSlide[]> {
 
 export const getHomepageCarouselSlides = unstable_cache(
   loadHomepageCarouselSlides,
-  ["public-homepage-carousel-v1"],
+  ["public-homepage-carousel-v2"],
   { revalidate: PUBLIC_READ_REVALIDATE_SECONDS, tags: [PUBLIC_CATALOG_TAG] },
 );

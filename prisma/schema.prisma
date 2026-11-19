@@ -156,6 +156,10 @@ model ProductImage {
   // null, la imagen es externa (url histórica) y sigue funcionando igual.
   storagePath String?
 
+  // Variantes WebP responsivas pre-generadas (ver src/shared/images/image-variants.ts).
+  // null = aún sin variantes: la UI usa la url original. Columna aditiva y nullable.
+  variants Json?
+
   createdAt DateTime @default(now())
 
   @@index([productId])

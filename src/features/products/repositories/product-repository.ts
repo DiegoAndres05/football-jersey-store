@@ -39,7 +39,7 @@ const productCardSelect = {
   },
   season: { select: { id: true, slug: true, name: true, isRetro: true } },
   images: {
-    select: { id: true, url: true, altText: true },
+    select: { id: true, url: true, altText: true, variants: true },
     orderBy: [{ isPrimary: "desc" }, { order: "asc" }],
     take: 1,
   },
@@ -126,7 +126,7 @@ async function loadProducts(filters: ProductFilters): Promise<ProductListResult>
   return { products: mapped, total, page, totalPages: Math.ceil(total / PAGE_SIZE) };
 }
 
-export const getProducts = cacheCatalog(loadProducts, "public-products-v3");
+export const getProducts = cacheCatalog(loadProducts, "public-products-v4");
 
 async function loadProductBySlug(slug: string): Promise<ProductDetailData | null> {
   const product = await prisma.product.findUnique({
@@ -150,7 +150,7 @@ async function loadProductBySlug(slug: string): Promise<ProductDetailData | null
       season: { select: { id: true, slug: true, name: true, isRetro: true } },
       images: {
         orderBy: { order: "asc" },
-        select: { id: true, url: true, altText: true, order: true, isPrimary: true },
+        select: { id: true, url: true, altText: true, order: true, isPrimary: true, variants: true },
       },
       variants: {
         include: { version: true, size: true },
@@ -187,7 +187,7 @@ async function loadProductBySlug(slug: string): Promise<ProductDetailData | null
   return { ...product, players, variants: variantsWithStock, lastValidProductPrice, ...priceDisplay };
 }
 
-export const getProductBySlug = cacheCatalog(loadProductBySlug, "public-product-by-slug-v1");
+export const getProductBySlug = cacheCatalog(loadProductBySlug, "public-product-by-slug-v2");
 
 export async function getRelatedProducts(
   product: Pick<ProductDetailData, "id" | "team">,
@@ -226,7 +226,7 @@ async function loadFeaturedProducts(limit = 8): Promise<ProductCardData[]> {
   return sortPurchasableFirst(mapped, (card) => card.availability === "OUT_OF_STOCK").slice(0, limit);
 }
 
-export const getFeaturedProducts = cacheCatalog(loadFeaturedProducts, "public-featured-products-v1");
+export const getFeaturedProducts = cacheCatalog(loadFeaturedProducts, "public-featured-products-v2");
 
 export async function computeStock(variantId: string): Promise<number> {
   const result = await prisma.inventoryMovement.aggregate({

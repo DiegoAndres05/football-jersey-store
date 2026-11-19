@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 import { supabaseServer, PRODUCT_IMAGES_BUCKET } from "@/lib/supabase/server";
+import { removeVariantFilesBestEffort, tryGenerateVariants } from "./image-variant-service";
 
 /**
  * Capa server-side de imágenes de producto en Supabase Storage.
@@ -95,8 +96,9 @@ export async function uploadProductImage(input: ImageUploadInput) {
     .upload(storagePath, stored.buffer, { contentType: stored.contentType, upsert: false });
   if (error) throw new ImageStorageError(`Error de Storage al subir: ${error.message}`);
 
+  let image;
   try {
-    const image = await prisma.productImage.create({
+    image = await prisma.productImage.create({
       data: {
         productId: input.productId,
         url: publicImageUrl(storagePath),
@@ -106,20 +108,24 @@ export async function uploadProductImage(input: ImageUploadInput) {
         storagePath,
       },
     });
-    return image;
   } catch (err) {
     // Rollback del archivo si la fila no se pudo crear (sin huérfanos).
     await supabaseServer.storage.from(PRODUCT_IMAGES_BUCKET).remove([storagePath]);
     throw err;
   }
+  // Variantes responsivas (best-effort: si fallan, se sirve el original).
+  const variants = await tryGenerateVariants(image, stored.buffer);
+  return variants ? { ...image, variants } : image;
 }
 
 export type ImageStorageDeleteDeps = {
   findImage(
     imageId: string,
-  ): Promise<{ productId: string; isPrimary: boolean; storagePath: string | null } | null>;
+  ): Promise<{ productId: string; isPrimary: boolean; storagePath: string | null; variants?: unknown } | null>;
   removeFile(storagePath: string): Promise<{ error: unknown }>;
   deleteRow(imageId: string, productId: string, wasPrimary: boolean): Promise<void>;
+  /** Limpieza best-effort de las variantes WebP de la imagen. */
+  removeVariants?(variants: unknown): Promise<void>;
 };
 
 /**
@@ -149,7 +155,7 @@ export async function deleteProductImage(imageId: string, deps?: Partial<ImageSt
     (async (id) =>
       prisma.productImage.findUnique({
         where: { id },
-        select: { productId: true, isPrimary: true, storagePath: true },
+        select: { productId: true, isPrimary: true, storagePath: true, variants: true },
       }));
   const removeFile =
     deps?.removeFile ??
@@ -188,6 +194,7 @@ export async function deleteProductImage(imageId: string, deps?: Partial<ImageSt
   }
 
   await deleteRow(imageId, image.productId, image.isPrimary);
+  if (image.variants) await (deps?.removeVariants ?? removeVariantFilesBestEffort)(image.variants);
 }
 
 export async function replaceProductImage(imageId: string, file: File, altText?: string | null) {
@@ -204,10 +211,13 @@ export async function replaceProductImage(imageId: string, file: File, altText?:
     .update(image.storagePath, stored.buffer, { contentType: stored.contentType, upsert: true });
   if (error) throw new ImageStorageError(`Error de Storage al reemplazar: ${error.message}`);
 
-  return prisma.productImage.update({
+  const updated = await prisma.productImage.update({
     where: { id: imageId },
     data: { url: publicImageUrl(image.storagePath), altText: altText ?? null },
   });
+  // Nueva versión ⇒ nuevo hash ⇒ nuevas URLs de variantes (las viejas se borran).
+  const variants = await tryGenerateVariants(image, stored.buffer);
+  return variants ? { ...updated, variants } : updated;
 }
 
 export async function setPrimaryProductImage(imageId: string) {

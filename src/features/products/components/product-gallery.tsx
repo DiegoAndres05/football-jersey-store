@@ -12,6 +12,7 @@ type ImageData = {
   altText: string | null;
   order: number;
   isPrimary: boolean;
+  variants?: unknown;
 };
 
 type ProductData = {
@@ -70,6 +71,7 @@ export function ProductGallery({
         >
           <ProductImage
             src={img.url}
+            variants={img.variants}
             alt={productImageAlt(img, product)}
             fill
             sizes="72px"
@@ -97,6 +99,7 @@ export function ProductGallery({
             >
               <ProductImage
                 src={current.url}
+                variants={current.variants}
                 alt={currentAlt}
                 fill
                 sizes="(max-width: 768px) 100vw, 40rem"
@@ -127,7 +130,7 @@ export function ProductGallery({
               onTouchStart={onTouchStart}
               onTouchEnd={onTouchEnd}
             >
-              <ProductImage src={current.url} alt={currentAlt} fill sizes="100vw" className="object-contain" fallbackLabel="Sin imagen" />
+              <ProductImage src={current.url} variants={current.variants} alt={currentAlt} fill sizes="(max-width: 48rem) 100vw, 48rem" className="object-contain" fallbackLabel="Sin imagen" />
             </div>
             {position && <p aria-live="polite" className="py-2 text-center text-xs font-medium uppercase tracking-[0.16em] text-white/80">{position}</p>}
           </DialogContent>

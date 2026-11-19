@@ -9,8 +9,9 @@ import { listingAvailabilityFromCardFlags } from "@/features/products/domain/lis
 import { discountPercent } from "@/features/products/domain/product-price-display";
 import { cn } from "@/lib/utils";
 import { ProductImage } from "@/shared/ui/product-image";
+import { PRODUCT_CARD_IMAGE_SIZES } from "@/features/products/domain/card-image-sizes";
 
-export function ProductCard({ product, priority, currencyContext, contextQuery }: { product: ProductCardData; priority?: boolean; currencyContext?: CurrencyContext; contextQuery?: string }) {
+export function ProductCard({ product, priority, eager, imageSizes = PRODUCT_CARD_IMAGE_SIZES, currencyContext, contextQuery }: { product: ProductCardData; priority?: boolean; eager?: boolean; imageSizes?: string; currencyContext?: CurrencyContext; contextQuery?: string }) {
   const isMystery = product.productKind === "MYSTERY_BOX";
   const isOutlet = !isMystery && product.season.isRetro;
   // Canonical route: href={`/productos/${product.slug}`}
@@ -53,11 +54,13 @@ export function ProductCard({ product, priority, currencyContext, contextQuery }
         <Link href={href} className="absolute inset-0" aria-label={product.name}>
           <ProductImage
             src={product.primaryImage?.url}
+            variants={product.primaryImage?.variants}
             alt={product.primaryImage?.altText ?? product.name}
             fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            sizes={imageSizes}
             className={cn("object-cover object-center", isSoldOut && "grayscale")}
             priority={priority}
+            loading={!priority && eager ? "eager" : undefined}
             fallbackLabel="Sin imagen"
           />
         </Link>

@@ -17,6 +17,7 @@
     "admin:password": "tsx scripts/admin-set-password.ts",
     "studio": "prisma studio",
     "clean:orders": "tsx scripts/clean-orders.ts",
+    "images:variants": "tsx --env-file=.env scripts/generate-image-variants.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

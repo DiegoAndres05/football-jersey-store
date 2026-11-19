@@ -8,6 +8,8 @@ export type CarouselPhotoRecord = {
   id: string;
   url: string;
   altText: string | null;
+  /** JSON de variantes WebP responsivas (opcional). */
+  variants?: unknown;
   productIsActive: boolean;
   slug: string;
   name: string;
@@ -18,6 +20,7 @@ export type HomepageCarouselSlide = {
   imageId: string;
   url: string;
   altText: string | null;
+  variants?: unknown;
   slug: string;
   name: string;
   team: { name: string; league: { name: string } | null } | null;
@@ -92,6 +95,7 @@ export function slidesForHomepageCarousel(
       imageId: photo.id,
       url: photo.url,
       altText: photo.altText,
+      variants: photo.variants,
       slug: photo.slug,
       name: photo.name,
       team: photo.team,

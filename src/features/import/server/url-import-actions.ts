@@ -6,6 +6,7 @@ import { getSessionUser } from "@/features/auth/server/session";
 import { extractFromUrl, type ExtractedProduct } from "../fka/url-extractor";
 import { downloadPublicImage } from "../fka/fka-image";
 import { asStoredImage } from "@/features/products/services/image-storage";
+import { tryGenerateVariants } from "@/features/products/services/image-variant-service";
 import { supabaseServer, PRODUCT_IMAGES_BUCKET } from "@/lib/supabase/server";
 
 const extractSchema = z.object({
@@ -171,7 +172,7 @@ async function uploadImageFromUrl(
   if (type === "associated" && productId) {
     const publicUrl = `${base}/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/${storagePath}`;
     const primaryCount = await prisma.productImage.count({ where: { productId, isPrimary: true } });
-    await prisma.productImage.create({
+    const created = await prisma.productImage.create({
       data: {
         productId,
         url: publicUrl,
@@ -181,6 +182,8 @@ async function uploadImageFromUrl(
         storagePath,
       },
     });
+    // Variantes responsivas best-effort (nunca bloquean la importación).
+    await tryGenerateVariants(created, image.buffer);
   }
 
   return storagePath;

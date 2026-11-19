@@ -16,7 +16,8 @@ export type ProductCardData = {
     league: Pick<League, "id" | "slug" | "name"> | null;
   };
   season: Pick<Season, "id" | "slug" | "name" | "isRetro">;
-  primaryImage: Pick<ProductImage, "id" | "url" | "altText"> | null;
+  /** variants: JSON de variantes WebP responsivas (opcional; sin él se usa url). */
+  primaryImage: (Pick<ProductImage, "id" | "url" | "altText"> & { variants?: ProductImage["variants"] }) | null;
   minPrice: number;
   maxPrice: number;
   availability: Availability;

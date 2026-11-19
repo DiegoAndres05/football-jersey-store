@@ -27,6 +27,7 @@ import { buildBreadcrumbJsonLd } from "@/features/seo/domain/breadcrumb-json-ld"
 import { serializeJsonLd } from "@/features/seo/domain/serialize-json-ld";
 import { decideCatalogIndexation } from "@/features/seo/domain/catalog-indexation";
 import { appendKeywords } from "@/features/seo/domain/keywords";
+import { CATALOG_CARD_IMAGE_SIZES } from "@/features/products/domain/card-image-sizes";
 
 const siteUrl = resolvePublicOrigin();
 
@@ -207,6 +208,7 @@ export default async function ProductosPage({ searchParams }: PageProps) {
               <ProductGrid
                 products={result.products}
                 priority
+                imageSizes={CATALOG_CARD_IMAGE_SIZES}
                 currencyContext={currencyCtx}
                 contextQuery={new URLSearchParams(
                   Object.entries(params).flatMap(([key, value]) =>

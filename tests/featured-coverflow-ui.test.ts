@@ -50,9 +50,9 @@ test("uses lucide ChevronLeft and ChevronRight", () => {
   assert.match(source, /ChevronRight/);
 });
 
-test("uses next/image", () => {
+test("uses next/image (directly or via ProductImage with responsive variants)", () => {
   const source = readComponent();
-  assert.match(source, /next\/image/);
+  assert.match(source, /next\/image|@\/shared\/ui\/product-image/);
 });
 
 test("Spanish eyebrow: Destacadas or similar, not BEST SELLERS / View Menu", () => {

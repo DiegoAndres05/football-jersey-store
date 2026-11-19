@@ -1,6 +1,10 @@
-import Image from "next/image";
+import { ProductImage } from "@/shared/ui/product-image";
 import Link from "next/link";
 import type { ProductCardData } from "@/features/products/types/product-types";
+
+/** Medido: 320→249px, 375→259, 414→298, 640–1023→412, 1024→348, ≥1280→460. */
+const HERO_IMAGE_SIZES =
+  "(max-width: 359px) 15.5rem, (max-width: 639px) calc(100vw - 7rem), (max-width: 1023px) 26rem, (max-width: 1279px) 22rem, 29rem";
 
 /**
  * Fotografía protagonista del hero: una única imagen de camisetas de la
@@ -15,21 +19,23 @@ export function HeroProduct({ product }: { product: ProductCardData | null }) {
   const card = (
       <div className="hero-jersey-card relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[#eeeae5] bg-[#f4f2ee]">
       {image && product ? (
-        <Image
+        <ProductImage
           src={image.url}
+          variants={image.variants}
           alt=""
           fill
           priority
-          sizes="(max-width: 639px) 22rem, (max-width: 1024px) 28rem, 45vw"
+          sizes={HERO_IMAGE_SIZES}
           className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
         />
       ) : image ? (
-        <Image
+        <ProductImage
           src={image.url}
+          variants={image.variants}
           alt={image.altText ?? "Camisetas Flashsport"}
           fill
           priority
-          sizes="(max-width: 639px) 22rem, (max-width: 1024px) 28rem, 45vw"
+          sizes={HERO_IMAGE_SIZES}
           className="object-cover"
         />
       ) : (
