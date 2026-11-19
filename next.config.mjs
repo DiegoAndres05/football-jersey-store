@@ -18,6 +18,9 @@ const nextConfig = {
     ];
   },
   images: {
+    // HOTFIX: Vercel Image Optimization quota exceeded (402 on /_next/image).
+    // Serve original Supabase/Unsplash URLs directly.
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "plus.unsplash.com" },
