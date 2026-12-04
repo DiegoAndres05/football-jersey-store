@@ -37,7 +37,7 @@ import { ProductImage } from "@/shared/ui/product-image";
 import { Suspense } from "react";
 import { appendKeywords } from "@/features/seo/domain/keywords";
 import { HeroCopyAnimation } from "@/components/home/hero-copy-animation";
-import { HeroHalloween } from "@/components/home/hero-halloween";
+import { HeroChristmas } from "@/components/home/hero-christmas";
 import { NameNumberPreview } from "@/components/home/name-number-preview";
 import { formatMoney } from "@/shared/money/format";
 import { discountPercent } from "@/features/products/domain/product-price-display";
@@ -168,7 +168,7 @@ export default async function HomePage() {
                 </span>
               </div>
               <HeroProduct product={heroProduct} />
-              <HeroHalloween />
+              <HeroChristmas />
               {heroProduct && (
                 <div className="mt-4 flex items-end justify-between gap-3 border-t border-[#f0ece7] pt-4">
                   <div className="min-w-0">

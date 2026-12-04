@@ -289,48 +289,48 @@
   }
 }
 
-.hero-bat,
-.hero-spider {
+.hero-snow {
   position: absolute;
-  color: hsl(var(--foreground));
-  pointer-events: none;
+  inset: 0;
+  container-type: size;
+  color: #b9c3cc;
+  /* La nieve se desvanece antes del nombre y el precio. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 82%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 82%);
 }
 
-.hero-bat {
-  top: 0;
-  left: 0;
-  visibility: hidden;
-  will-change: transform;
-}
-
-.hero-bat-wing {
+.hero-snowflake {
+  position: absolute;
+  top: -16px;
   display: block;
-  transform-origin: 50% 36%;
-  animation-name: hero-bat-flap;
-  animation-duration: var(--bat-flap, 1100ms);
-  animation-timing-function: ease-in-out;
+  will-change: transform;
+  animation-name: hero-snowfall;
+  animation-duration: var(--flake-fall, 12000ms);
+  animation-delay: var(--flake-delay, 0ms);
+  animation-timing-function: linear;
   animation-iteration-count: infinite;
-  animation-direction: alternate;
 }
 
-@keyframes hero-bat-flap {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0.82); }
+@keyframes hero-snowfall {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(var(--flake-drift, 0px), calc(100cqh + 32px), 0) rotate(180deg); }
 }
 
-.hero-spider {
+.hero-ornament {
+  position: absolute;
   top: 0;
   right: 8%;
+  pointer-events: none;
   transform-origin: top center;
-  animation-name: hero-spider-sway;
-  animation-duration: 8000ms;
+  animation-name: hero-ornament-sway;
+  animation-duration: 7000ms;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
 
-@keyframes hero-spider-sway {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(6px) rotate(4deg); }
+@keyframes hero-ornament-sway {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(4px) rotate(3deg); }
 }
 
 .hero-jersey-float {
@@ -357,20 +357,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-bat,
-  .hero-bat-wing,
-  .hero-spider,
+  .hero-snowflake,
+  .hero-ornament,
   .hero-jersey-float {
     animation: none;
   }
 
-  .hero-bat-bat-a,
-  .hero-bat-bat-c {
-    visibility: visible;
-  }
-
-  .hero-bat-bat-a { top: 8%; right: 8%; left: auto; transform: scale(0.55); }
-  .hero-bat-bat-c { top: auto; bottom: 10%; right: 16%; left: auto; transform: scale(0.5); }
+  /* Nieve quieta, repartida por la tarjeta. */
+  .hero-snowflake { top: var(--flake-rest, 30%); }
 
   .hero-jersey-card:hover {
     transform: none;

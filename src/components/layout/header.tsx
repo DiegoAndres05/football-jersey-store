@@ -109,7 +109,7 @@ export function Header({
           >
             <picture>
               <source media="(min-width: 1024px)" srcSet="/flashsport-logo.png" />
-              <img src="/flashsport-mark.png" alt="" className="h-9 w-auto" />
+              <img src="/flashsport-mark-christmas.svg" alt="" className="h-11 w-auto lg:h-9" />
             </picture>
           </Link>
           <NavLinks className="absolute left-1/2 hidden -translate-x-1/2 lg:flex" />
