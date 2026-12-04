@@ -5,6 +5,9 @@ import { publicHomeUrl, resolvePublicOrigin } from "@/shared/config/public-origi
 
 const BASE_URL = resolvePublicOrigin();
 
+// Regenera el sitemap cada hora para reflejar altas y bajas de productos sin redeploy.
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, leagues, teams, mysteryBoxAvailable] = await Promise.all([
     prisma.product.findMany({
@@ -25,20 +28,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: publicHomeUrl(), priority: 1 },
-    { url: `${BASE_URL}/productos`, priority: 0.9 },
-    { url: `${BASE_URL}/ligas`, priority: 0.7 },
+    { url: publicHomeUrl() },
+    { url: `${BASE_URL}/productos` },
+    { url: `${BASE_URL}/ligas` },
     ...(mysteryBoxAvailable
-      ? [{ url: `${BASE_URL}/caja-misteriosa`, priority: 0.7 as const }]
+      ? [{ url: `${BASE_URL}/caja-misteriosa` }]
       : []),
-    { url: `${BASE_URL}/sobre-nosotros`, priority: 0.5 },
-    { url: `${BASE_URL}/contacto`, priority: 0.5 },
-    { url: `${BASE_URL}/envios`, priority: 0.4 },
-    { url: `${BASE_URL}/cambios-devoluciones`, priority: 0.4 },
-    { url: `${BASE_URL}/privacidad`, priority: 0.3 },
-    { url: `${BASE_URL}/tratamiento-datos`, priority: 0.3 },
-    { url: `${BASE_URL}/terminos`, priority: 0.3 },
-    { url: `${BASE_URL}/cookies`, priority: 0.3 },
+    { url: `${BASE_URL}/sobre-nosotros` },
+    { url: `${BASE_URL}/contacto` },
+    { url: `${BASE_URL}/envios` },
+    { url: `${BASE_URL}/cambios-devoluciones` },
+    { url: `${BASE_URL}/privacidad` },
+    { url: `${BASE_URL}/tratamiento-datos` },
+    { url: `${BASE_URL}/terminos` },
+    { url: `${BASE_URL}/cookies` },
   ];
 
   return [
@@ -46,15 +49,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...products.map((p) => ({
       url: `${BASE_URL}/productos/${p.slug}`,
       lastModified: p.updatedAt,
-      priority: 0.8 as const,
     })),
     ...leagues.map((l) => ({
       url: `${BASE_URL}/ligas/${l.slug}`,
-      priority: 0.6 as const,
     })),
     ...teams.map((t) => ({
       url: `${BASE_URL}/equipos/${t.slug}`,
-      priority: 0.6 as const,
     })),
   ];
 }

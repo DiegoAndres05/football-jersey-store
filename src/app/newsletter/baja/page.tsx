@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
+import { NOINDEX_NOFOLLOW } from "@/features/seo/domain/robots-policy";
 import { readUnsubscribeToken } from "@/features/newsletter/domain/unsubscribe-token";
 import { UnsubscribeForm } from "./unsubscribe-form";
+
+export const metadata: Metadata = {
+  title: "Dejar de recibir ofertas",
+  robots: NOINDEX_NOFOLLOW,
+};
 
 export default async function NewsletterUnsubscribePage({
   searchParams,

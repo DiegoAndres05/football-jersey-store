@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : `Flashsport — camisetas de fútbol de ${league.name}`;
 
   return {
-    title: `Camisetas de fútbol de ${league.name} en Colombia | Flashsport`,
+    title: `Camisetas de fútbol de ${league.name} en Colombia`,
     description,
     keywords: appendKeywords(
       `camisetas de fútbol ${league.name}`,
